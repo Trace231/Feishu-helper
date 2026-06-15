@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ProjectOS AI</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="app">
+      <!-- ===== 左侧边栏 ===== -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>
+            <p class="eyebrow">ProjectOS AI</p>
+            <strong class="brand-name">智能协同平台</strong>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a class="nav-item" href="#/analyze" data-route="analyze"><span class="nav-ico">▣</span>新建分析</a>
+          <a class="nav-item" href="#/projects" data-route="projects"><span class="nav-ico">▤</span>项目库</a>
+          <a class="nav-item" href="#/kanban" data-route="kanban"><span class="nav-ico">▦</span>任务看板</a>
+          <a class="nav-item" href="#/code" data-route="code"><span class="nav-ico">&lt;/&gt;</span>代码助手</a>
+          <a class="nav-item" href="#/rag" data-route="rag"><span class="nav-ico">⌕</span>资料问答</a>
+          <a class="nav-item" href="#/feishu" data-route="feishu"><span class="nav-ico">✈</span>飞书协同</a>
+          <a class="nav-item" href="#/docs" data-route="docs"><span class="nav-ico">▥</span>项目文档</a>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="current-project" id="sidebarProject">未载入项目</div>
+          <span class="model-badge" id="modelBadge">规则引擎</span>
+        </div>
+      </aside>
+
+      <!-- ===== 主内容区 ===== -->
+      <main class="content">
+        <header class="content-head">
+          <h1 id="pageTitle">新建分析</h1>
+          <div class="head-badges">
+            <span class="status-pill" id="progressBadge" hidden>未保存</span>
+            <span class="status-pill" id="healthStatus">待分析</span>
+          </div>
+        </header>
+
+        <!-- ===== 页面：新建分析 ===== -->
+        <section class="page" data-page="analyze">
+          <div class="analyze-grid">
+            <section class="card input-panel">
+              <div class="panel-head">
+                <h2>项目输入</h2>
+                <button class="ghost" id="loadSampleBtn">样例</button>
+              </div>
+              <label>项目主题
+                <input id="titleInput" type="text" value="ProjectOS AI：学生项目全生命周期智能协同平台">
+              </label>
+              <label>应用场景
+                <textarea id="scenarioInput" rows="3">学生团队在课程大作业、科研训练或竞赛项目中，需要同时完成选题、调研、任务管理、飞书协同、测试和答辩材料。</textarea>
+              </label>
+              <label>课程要求 / 项目资料
+                <textarea id="requirementsInput" rows="5">系统需要围绕真实场景构建多智能体工作流，支持项目规划、资料研究、任务拆解、进度风险识别、文档生成、飞书文档/表格/机器人协同、CLI 运行和测试迭代。</textarea>
+              </label>
+              <div class="form-grid">
+                <label>团队成员
+                  <input id="teamInput" type="text" value="组长,前端同学,后端同学,文档同学">
+                </label>
+                <label>周期
+                  <input id="weeksInput" type="number" min="2" max="12" value="6">
+                </label>
+              </div>
+              <div class="form-actions">
+                <button class="primary" id="analyzeBtn">运行智能体</button>
+                <button class="ghost" id="saveProjectBtn">保存项目</button>
+              </div>
+            </section>
+
+            <section class="results">
+              <div class="card progress-wrap" id="progressWrap" hidden>
+                <div class="progress-head"><span>项目进度</span><strong id="progressText">0%</strong></div>
+                <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                <p class="progress-note" id="progressNote"></p>
+              </div>
+
+              <div class="card">
+                <div class="panel-head"><h2>智能体工作流</h2></div>
+                <div class="flow">
+                  <div class="flow-step"><span>01</span><strong>项目规划</strong><p id="planSummary">等待输入</p></div>
+                  <div class="flow-step"><span>02</span><strong>资料研究</strong><p id="researchSummary">等待输入</p></div>
+                  <div class="flow-step"><span>03</span><strong>任务拆解</strong><p id="taskSummary">等待输入</p></div>
+                  <div class="flow-step"><span>04</span><strong>风险识别</strong><p id="riskSummary">等待输入</p></div>
+                </div>
+                <div class="two-column">
+                  <section><h3>目标边界</h3><ul id="goalsList"></ul></section>
+                  <section><h3>里程碑</h3><ul id="milestoneList"></ul></section>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="panel-head"><h2>风险清单</h2><span id="riskScore" class="metric">0</span></div>
+                <div id="riskList" class="risk-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="panel-head"><h2>任务表</h2></div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>ID</th><th>任务</th><th>负责人</th><th>截止</th><th>优先级</th><th>状态</th></tr></thead>
+                    <tbody id="taskTable"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ===== 页面：项目库 ===== -->
+        <section class="page" data-page="projects">
+          <div class="card">
+            <div class="panel-head"><h2>已保存项目</h2><button class="ghost" id="refreshProjectsBtn">刷新</button></div>
+            <div id="projectsGrid" class="projects-grid"></div>
+          </div>
+        </section>
+
+        <!-- ===== 页面：任务看板 ===== -->
+        <section class="page" data-page="kanban">
+          <div class="card">
+            <div class="panel-head">
+              <h2>任务看板 <span class="hint" id="kanbanProject"></span></h2>
+              <span class="status-pill" id="kanbanProgress" hidden>0%</span>
+            </div>
+            <div id="kanbanBoard" class="kanban"></div>
+          </div>
+        </section>
+
+        <!-- ===== 页面：代码助手 ===== -->
+        <section class="page" data-page="code">
+          <div class="code-grid">
+            <section class="card">
+              <div class="panel-head"><h2>代码助手</h2><span class="model-badge" id="codeModel">qwen</span></div>
+              <label>任务类型
+                <select id="codeMode">
+                  <option value="generate">代码生成</option>
+                  <option value="explain">代码解释</option>
+                  <option value="fix">错误修复</option>
+                  <option value="optimize">代码优化</option>
+                  <option value="test">测试用例生成</option>
+                </select>
+              </label>
+              <label>编程语言
+                <input id="codeLang" type="text" value="JavaScript" list="codeLangs">
+                <datalist id="codeLangs">
+                  <option>JavaScript</option><option>TypeScript</option><option>Python</option>
+                  <option>Java</option><option>C++</option><option>Go</option><option>SQL</option>
+                </datalist>
+              </label>
+              <label>关联任务（可选，需先载入项目）
+                <select id="codeTask"><option value="">（不关联）</option></select>
+              </label>
+              <label>需求 / 代码
+                <textarea id="codeInput" rows="12" placeholder="代码生成：描述你要实现的功能&#10;解释/修复/优化/测试：粘贴你的代码"></textarea>
+              </label>
+              <button class="primary" id="codeRunBtn">生成</button>
+              <p class="hint">由 Qwen 完成，输出含代码块说明，可一键复制。</p>
+            </section>
+            <section class="card">
+              <div class="panel-head"><h2>结果</h2><button class="ghost" id="codeCopyBtn">复制</button></div>
+              <pre id="codeOutput">选择任务类型、填入内容后点「生成」。</pre>
+            </section>
+          </div>
+          <div class="card">
+            <div class="panel-head"><h2>历史记录</h2><button class="ghost" id="codeHistoryRefreshBtn">刷新</button></div>
+            <div id="codeHistory" class="history-list"><p class="hint">暂无历史记录。</p></div>
+          </div>
+        </section>
+
+        <!-- ===== 页面：资料问答 (RAG) ===== -->
+        <section class="page" data-page="rag">
+          <div class="rag-grid">
+            <section class="card">
+              <div class="panel-head"><h2>① 知识库</h2><button class="ghost" id="ragClearBtn">清空</button></div>
+              <label>资料名称
+                <input id="ragDocName" type="text" placeholder="如：课程要求 / 项目背景">
+              </label>
+              <label>资料内容（粘贴文本，或选 .txt/.md 文件）
+                <textarea id="ragText" rows="8" placeholder="把课程要求、项目资料、参考文档的文本粘贴到这里"></textarea>
+              </label>
+              <div class="form-actions">
+                <input id="ragFile" type="file" accept=".txt,.md,text/plain" hidden>
+                <button class="ghost" id="ragFileBtn">选择文件</button>
+                <button class="primary compact" id="ragIngestBtn">添加到知识库</button>
+              </div>
+              <h3>已入库资料</h3>
+              <div id="ragDocs" class="rag-docs"><p class="hint">知识库为空。</p></div>
+            </section>
+
+            <section class="card">
+              <div class="panel-head"><h2>② 资料问答</h2></div>
+              <label>问题
+                <input id="ragQuery" type="text" placeholder="基于已入库资料提问，例如：作业怎么提交？">
+              </label>
+              <button class="primary" id="ragAskBtn">提问</button>
+              <h3>回答</h3>
+              <div id="ragAnswer" class="rag-answer">添加资料后即可基于资料带引用问答。</div>
+              <h3>引用来源</h3>
+              <div id="ragSources" class="rag-sources"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ===== 页面：飞书协同 ===== -->
+        <section class="page" data-page="feishu">
+          <div class="feishu-grid">
+            <section class="card">
+              <div class="panel-head"><h2>① 配置机器人</h2><span class="mini-status" id="feishuStatus">未配置</span></div>
+              <div class="flow-diagram">
+                <span class="node">本系统</span><span class="arrow">⟶</span>
+                <span class="node">HTTPS Webhook</span><span class="arrow">⟶</span>
+                <span class="node node-accent">飞书群机器人</span>
+              </div>
+              <label>机器人 Webhook
+                <input id="webhookInput" type="password" autocomplete="off" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/...">
+              </label>
+              <label>签名密钥（可选）
+                <input id="secretInput" type="password" autocomplete="off" placeholder="开启签名校验时填写">
+              </label>
+              <div class="form-actions">
+                <button class="ghost" id="saveFeishuBtn">保存本机</button>
+                <button class="ghost" id="feishuPreviewBtn">生成预览</button>
+              </div>
+              <p class="hint">未配置 Webhook 时点「发送」会走模拟发送，不影响演示。</p>
+            </section>
+
+            <section class="card">
+              <div class="panel-head"><h2>② 消息预览</h2></div>
+              <h3>机器人文本消息</h3>
+              <pre id="feishuText">点「生成预览」查看将发送到飞书的内容。</pre>
+              <h3>交互卡片</h3>
+              <div id="feishuCard" class="feishu-card-empty">—</div>
+              <h3>飞书表格（任务）</h3>
+              <div id="feishuTable" class="table-wrap mini"></div>
+            </section>
+
+            <section class="card feishu-send">
+              <div class="panel-head"><h2>③ 发送与回执</h2></div>
+              <div class="form-actions">
+                <button class="primary compact" id="sendFeishuBtn">发送卡片</button>
+                <button class="ghost" id="sendFeishuTextBtn">发送文本</button>
+              </div>
+              <h3>发送回执日志</h3>
+              <div id="feishuLog" class="feishu-log"><p class="hint">暂无发送记录。</p></div>
+            </section>
+
+            <section class="card feishu-send">
+              <div class="panel-head"><h2>④ 多维表格双向同步</h2><span class="mini-status" id="bitableStatus">未配置</span></div>
+              <div class="flow-diagram">
+                <span class="node">任务看板</span><span class="arrow">⇄</span>
+                <span class="node node-accent">飞书多维表格</span>
+              </div>
+              <p class="hint">推送：把当前项目任务写入飞书在线表格（首次自动创建）。拉取：把表格里改过的「状态」同步回本地看板。需在 .env 配置应用凭证。</p>
+              <div class="form-actions">
+                <button class="primary compact" id="bitablePushBtn">推送到多维表格</button>
+                <button class="ghost" id="bitablePullBtn">拉取状态</button>
+              </div>
+              <div id="bitableResult" class="bitable-result"><p class="hint">未同步。</p></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ===== 页面：项目文档 ===== -->
+        <section class="page" data-page="docs">
+          <div class="card">
+            <div class="panel-head">
+              <h2>项目报告</h2>
+              <div class="doc-toolbar">
+                <button class="ghost" data-export="markdown">导出 MD</button>
+                <button class="ghost" data-export="csv">导出 CSV</button>
+                <button class="ghost" data-export="json">导出 JSON</button>
+              </div>
+            </div>
+            <pre id="docPreview">运行智能体后生成项目报告。</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

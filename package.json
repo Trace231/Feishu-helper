@@ -1,0 +1,28 @@
+{
+  "name": "projectos-ai",
+  "version": "1.0.0",
+  "description": "面向学生团队的项目全生命周期智能协同平台：多智能体工作流、任务看板、代码助手、RAG 资料问答、飞书机器人与多维表格双向同步。零第三方依赖，大模型使用通义千问 Qwen。",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test.js",
+    "cli": "node cli.js --sample",
+    "export": "node cli.js --sample --export --format all --out exports"
+  },
+  "keywords": [
+    "ai-agent",
+    "multi-agent-workflow",
+    "qwen",
+    "rag",
+    "feishu",
+    "bitable",
+    "project-management",
+    "student-project",
+    "zero-dependency"
+  ],
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "MIT"
+}
